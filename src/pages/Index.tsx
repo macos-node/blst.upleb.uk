@@ -174,7 +174,7 @@ function useUserProfile(pubkey: string | null) {
   useEffect(() => {
     if (!pubkey) { setProfile(null); return; }
     setProfile(null);
-    const relays = ['wss://relay.fizx.uk', 'wss://nos.lol'];
+    const relays = ['wss://relay.nfunc.xyz', 'wss://nos.lol'];
     const sockets: WebSocket[] = [];
     let latestTs = 0;
     relays.forEach(url => {
@@ -254,7 +254,7 @@ const TARGET_RELAY_KEY = 'blst_target_relay';
 // upleb-suite + popular public relays.
 const TARGET_SUGGESTIONS = [
   'wss://git.upleb.uk',
-  'wss://relay.fizx.uk',
+  'wss://relay.nfunc.xyz',
   'wss://nos.lol',
   'wss://relay.primal.net',
   'wss://relay.damus.io',
