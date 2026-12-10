@@ -541,155 +541,57 @@ export default function Index() {
         </div>
       </nav>
 
-      <div className="flex-1 max-w-5xl mx-auto w-full px-6 py-10 space-y-8">
+      <div className="flex-1 max-w-5xl mx-auto w-full px-6 py-4 sm:py-6 space-y-8">
 
-        {/* Header — hero card (title + subtitle + flow + Shaka) */}
-        <div>
-          <div className="bg-card border border-border px-4 py-3 mb-4 min-h-[110px] flex items-start gap-4 flex-wrap">
-            <div className="flex-1 min-w-0">
-              <div className="flex items-start gap-1.5">
-                <AnimatedTitle accent="blst" rest="" from="#FF7849" to="#FFB347" suffixRgba="rgba(255,120,73,0.2)" fontSize="clamp(28px, 5vw, 40px)" />
-                <span className="mt-2.5 inline-block rounded-full border border-accent text-accent font-mono text-[10px] px-2 py-0.5 shrink-0">ingestor</span>
-              </div>
+        {/* Header — two compact rows, matching glmps:
+              1. title · ingestor
+              2. author hex pubkey + Start Ingest
+            The sources → kinds → target flow sits below the controls. */}
+        <div className="bg-card border border-border divide-y divide-border">
+          <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+            <div className="leading-none whitespace-nowrap">
+              <AnimatedTitle accent="blst" rest="" from="#FF7849" to="#FFB347" suffixRgba="rgba(255,120,73,0.2)" fontSize="clamp(22px, 3.5vw, 28px)" />
             </div>
-            <div className="flex items-start gap-3 flex-wrap font-mono text-[10px]">
-              <div className="flex flex-col gap-1.5">
-                <span className="text-muted-foreground/50 text-[9px] uppercase tracking-widest">sources</span>
-                <div className="flex flex-col gap-0.5">
-                  {sources.map(url => {
-                    const s = relayStats[url];
-                    return (
-                      <div key={url} className="flex items-center gap-1.5 border border-border px-2 py-0.5">
-                        <StatusDot status={s?.status ?? 'off'} />
-                        <span className="text-muted-foreground">{url.replace('wss://', '').split('/')[0]}</span>
-                        <RelayInfoChips wsUrl={url} size="xs" className="ml-1" />
-                        {s && s.status !== 'off' && (
-                          <span className="text-muted-foreground/40 ml-1">{s.received}</span>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-              <div className="self-center pt-4 text-muted-foreground/30 text-sm">→</div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-muted-foreground/50 text-[9px] uppercase tracking-widest">kinds</span>
-                <div className="flex flex-col gap-0.5">
-                  {selectedKinds.length > 0 ? (
-                    selectedKinds.map(k => {
-                      const label = KIND_OPTIONS.find(o => o.kind === k)?.label ?? '';
-                      return (
-                        <div key={k} className="flex items-center gap-1.5 border border-primary/20 px-2 py-0.5" title={`kind ${k}${label ? ` · ${label}` : ''}`}>
-                          <span className="text-primary/80 tabular-nums">k{k}</span>
-                          {label && <span className="text-muted-foreground/60">{label}</span>}
-                        </div>
-                      );
-                    })
-                  ) : (
-                    <div className="flex items-center gap-1.5 border border-border px-2 py-0.5 text-muted-foreground/40">no kinds</div>
-                  )}
-                </div>
-              </div>
-              <div className="self-center pt-4 text-muted-foreground/30 text-sm">→</div>
-              <div className="flex flex-col gap-1.5">
-                <span className="text-muted-foreground/50 text-[9px] uppercase tracking-widest">target</span>
-                {editingTarget ? (
-                  <div className="flex flex-col gap-1">
-                    <div className="flex flex-wrap gap-1 max-w-[14rem]">
-                      {TARGET_SUGGESTIONS.map(s => {
-                        const active = s === targetDraft;
-                        return (
-                          <button
-                            key={s}
-                            type="button"
-                            onClick={() => setTargetDraft(s)}
-                            className={`text-[9px] font-mono px-1.5 py-0.5 border transition-colors ${
-                              active
-                                ? 'border-primary text-primary bg-primary/10'
-                                : 'border-border/60 text-muted-foreground/70 hover:text-primary hover:border-primary/40'
-                            }`}
-                            title={s}
-                          >
-                            {s.replace('wss://', '').replace(/\/$/, '')}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    <div className="flex gap-1">
-                      <input
-                        className="text-[10px] font-mono bg-background border border-border px-2 py-1 text-foreground focus:outline-none focus:border-primary/50 w-44"
-                        value={targetDraft}
-                        onChange={e => setTargetDraft(e.target.value)}
-                        onKeyDown={e => { if (e.key === 'Enter') saveTarget(); if (e.key === 'Escape') setEditingTarget(false); }}
-                        placeholder="wss://…"
-                        autoFocus
-                      />
-                      <button onClick={saveTarget} className="text-[10px] font-mono px-2 py-1 border border-primary/30 text-primary/70 hover:text-primary hover:border-primary/60 transition-colors shrink-0">ok</button>
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5 border border-primary/30 px-2 py-1">
-                    <StatusDot status={targetStatus === 'on' ? 'target-on' : targetStatus === 'err' ? 'target-err' : 'target-off'} />
-                    <span className="text-primary">{targetDomain}</span>
-                    <RelayInfoChips wsUrl={targetRelay} size="xs" className="ml-1" />
-                    {!running && (
-                      <button
-                        onClick={() => { setTargetDraft(targetRelay); setEditingTarget(true); }}
-                        className="text-muted-foreground/30 hover:text-primary transition-colors text-[9px] ml-1 font-mono"
-                        title="Edit target relay"
-                      >edit</button>
-                    )}
-                  </div>
-                )}
-              </div>
-            </div>
+            <span className="shrink-0 rounded-full border border-accent text-accent font-mono text-[10px] leading-none px-2 py-1">ingestor</span>
           </div>
-        </div>
-
-        {/* npub hex input */}
-        <section>
-          <div className="flex items-center gap-3 mb-3">
-            <span className="h-[2px] bg-primary/50 shrink-0" style={{ width: 'calc((100% - 60px) / 21)' }} />
-            <h2 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Author (hex pubkey)</h2>
-          </div>
-          <div className="bg-card border border-border p-4 space-y-2">
-            <div className="flex items-stretch gap-2">
+          <div className="px-3 py-1.5 flex items-center gap-1.5">
+            <div className="flex-1 min-w-0 flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded border bg-black/60 border-border focus-within:border-primary/50 transition-colors">
               <input
                 type="text"
                 value={npubHex}
                 onChange={e => setNpubHex(e.target.value)}
                 disabled={running}
-                placeholder="64-char hex pubkey…"
-                className="flex-1 bg-background border border-border px-3 py-2 text-[10px] font-mono text-foreground placeholder:text-muted-foreground/30 outline-none focus:border-primary/40 transition-colors disabled:opacity-50"
+                placeholder="author — 64-char hex pubkey…"
+                aria-label="Author (hex pubkey)"
+                className="flex-1 min-w-0 bg-transparent border-0 outline-none font-mono text-[11px] text-foreground placeholder:text-muted-foreground/40 disabled:opacity-50"
               />
-              <button
-                onClick={handleToggle}
-                disabled={!running && (!authorValid || selectedKinds.length === 0 || sources.length === 0)}
-                className={`font-mono text-[10px] px-5 border transition-colors disabled:opacity-30 disabled:cursor-not-allowed shrink-0 ${
-                  running
-                    ? 'border-red-400/50 text-red-400 hover:bg-red-400/10'
-                    : 'border-primary/50 text-primary hover:bg-primary/10'
-                }`}
-              >
-                {running ? 'Stop' : 'Start Ingest'}
-              </button>
-            </div>
-            <div className="flex items-center gap-2">
               {loginPubkey && loginPubkey !== npubHex && (
                 <button
+                  type="button"
                   onClick={() => setNpubHex(loginPubkey)}
                   disabled={running}
-                  className="font-mono text-[10px] px-2 py-1 border border-border text-muted-foreground hover:text-primary hover:border-primary/30 disabled:opacity-40 transition-colors"
+                  className="shrink-0 font-mono text-[11px] text-accent hover:text-primary disabled:opacity-40 transition-colors"
                 >
                   use logged-in key
                 </button>
               )}
-              <span className={`font-mono text-[10px] ${authorValid ? 'text-emerald-400' : 'text-muted-foreground/30'}`}>
+              <span className={`shrink-0 font-mono text-[11px] tabular-nums ${authorValid ? 'text-emerald-400' : 'text-muted-foreground/40'}`}>
                 {authorValid ? '✓ valid hex' : `${npubHex.trim().length}/64`}
               </span>
             </div>
+            <button
+              onClick={handleToggle}
+              disabled={!running && (!authorValid || selectedKinds.length === 0 || sources.length === 0)}
+              className={`shrink-0 rounded border font-mono text-[11px] px-3 py-1 transition-colors disabled:opacity-30 disabled:cursor-not-allowed ${
+                running
+                  ? 'border-red-400/50 text-red-400 hover:bg-red-400/10'
+                  : 'border-primary/50 text-primary hover:bg-primary/10'
+              }`}
+            >
+              {running ? 'Stop' : 'Start Ingest'}
+            </button>
           </div>
-        </section>
+        </div>
 
         {/* Controls grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -793,6 +695,107 @@ export default function Index() {
             </div>
           </section>
         </div>
+
+        {/* Flow — sources → kinds → target */}
+        <section>
+          <div className="flex items-center gap-3 mb-3">
+            <span className="h-[2px] bg-primary/50 shrink-0" style={{ width: 'calc((100% - 60px) / 21)' }} />
+            <h2 className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Flow</h2>
+          </div>
+          <div className="bg-card border border-border p-4">
+            <div className="flex items-start gap-3 flex-wrap font-mono text-[10px]">
+              <div className="flex flex-col gap-1.5">
+                <span className="text-muted-foreground/50 text-[9px] uppercase tracking-widest">sources</span>
+                <div className="flex flex-col gap-0.5">
+                  {sources.map(url => {
+                    const s = relayStats[url];
+                    return (
+                      <div key={url} className="flex items-center gap-1.5 border border-border px-2 py-0.5">
+                        <StatusDot status={s?.status ?? 'off'} />
+                        <span className="text-muted-foreground">{url.replace('wss://', '').split('/')[0]}</span>
+                        <RelayInfoChips wsUrl={url} size="xs" className="ml-1" />
+                        {s && s.status !== 'off' && (
+                          <span className="text-muted-foreground/40 ml-1">{s.received}</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="self-center pt-4 text-muted-foreground/30 text-sm">→</div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-muted-foreground/50 text-[9px] uppercase tracking-widest">kinds</span>
+                <div className="flex flex-col gap-0.5">
+                  {selectedKinds.length > 0 ? (
+                    selectedKinds.map(k => {
+                      const label = KIND_OPTIONS.find(o => o.kind === k)?.label ?? '';
+                      return (
+                        <div key={k} className="flex items-center gap-1.5 border border-primary/20 px-2 py-0.5" title={`kind ${k}${label ? ` · ${label}` : ''}`}>
+                          <span className="text-primary/80 tabular-nums">k{k}</span>
+                          {label && <span className="text-muted-foreground/60">{label}</span>}
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="flex items-center gap-1.5 border border-border px-2 py-0.5 text-muted-foreground/40">no kinds</div>
+                  )}
+                </div>
+              </div>
+              <div className="self-center pt-4 text-muted-foreground/30 text-sm">→</div>
+              <div className="flex flex-col gap-1.5">
+                <span className="text-muted-foreground/50 text-[9px] uppercase tracking-widest">target</span>
+                {editingTarget ? (
+                  <div className="flex flex-col gap-1">
+                    <div className="flex flex-wrap gap-1 max-w-[14rem]">
+                      {TARGET_SUGGESTIONS.map(s => {
+                        const active = s === targetDraft;
+                        return (
+                          <button
+                            key={s}
+                            type="button"
+                            onClick={() => setTargetDraft(s)}
+                            className={`text-[9px] font-mono px-1.5 py-0.5 border transition-colors ${
+                              active
+                                ? 'border-primary text-primary bg-primary/10'
+                                : 'border-border/60 text-muted-foreground/70 hover:text-primary hover:border-primary/40'
+                            }`}
+                            title={s}
+                          >
+                            {s.replace('wss://', '').replace(/\/$/, '')}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <div className="flex gap-1">
+                      <input
+                        className="text-[10px] font-mono bg-background border border-border px-2 py-1 text-foreground focus:outline-none focus:border-primary/50 w-44"
+                        value={targetDraft}
+                        onChange={e => setTargetDraft(e.target.value)}
+                        onKeyDown={e => { if (e.key === 'Enter') saveTarget(); if (e.key === 'Escape') setEditingTarget(false); }}
+                        placeholder="wss://…"
+                        autoFocus
+                      />
+                      <button onClick={saveTarget} className="text-[10px] font-mono px-2 py-1 border border-primary/30 text-primary/70 hover:text-primary hover:border-primary/60 transition-colors shrink-0">ok</button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-center gap-1.5 border border-primary/30 px-2 py-1">
+                    <StatusDot status={targetStatus === 'on' ? 'target-on' : targetStatus === 'err' ? 'target-err' : 'target-off'} />
+                    <span className="text-primary">{targetDomain}</span>
+                    <RelayInfoChips wsUrl={targetRelay} size="xs" className="ml-1" />
+                    {!running && (
+                      <button
+                        onClick={() => { setTargetDraft(targetRelay); setEditingTarget(true); }}
+                        className="text-muted-foreground/30 hover:text-primary transition-colors text-[9px] ml-1 font-mono"
+                        title="Edit target relay"
+                      >edit</button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
 
         {/* Ingest report */}
         {Object.keys(relayStats).length > 0 && (
