@@ -548,11 +548,11 @@ export default function Index() {
               2. author hex pubkey + Start Ingest
             The sources → kinds → target flow sits below the controls. */}
         <div className="bg-card border border-border divide-y divide-border">
-          <div className="px-3 py-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
+          <div className="px-3 py-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 min-w-0">
             <div className="leading-none whitespace-nowrap">
               <AnimatedTitle accent="blst" rest="" from="#FF7849" to="#FFB347" suffixRgba="rgba(255,120,73,0.2)" fontSize="clamp(22px, 3.5vw, 28px)" />
             </div>
-            <span className="shrink-0 rounded-full border border-accent text-accent font-mono text-[10px] leading-none px-2 py-1">ingestor</span>
+            <span className="shrink-0 font-sans font-bold tracking-tight leading-none whitespace-nowrap text-white" style={{ fontSize: 'clamp(22px, 3.5vw, 28px)' }}>ingestor</span>
           </div>
           <div className="px-3 py-1.5 flex items-center gap-1.5">
             <div className="flex-1 min-w-0 flex items-center gap-1.5 pl-2.5 pr-1.5 py-1 rounded border bg-black/60 border-border focus-within:border-primary/50 transition-colors">
