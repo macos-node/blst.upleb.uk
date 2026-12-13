@@ -55,7 +55,7 @@ const NstartHand = () => (
 
 // ── NIP-11 capability probe ──────────────────────────────────────────────────
 // Single HTTPS fetch per relay (cached). The full info doc drives the inline
-// capability chips below — AUTH / PAID / GRASP / N-NIPs — so users can see
+// capability chips below — AUTH / PAID / G(RASP) / N-NIPs — so users can see
 // what they're committing to before they add a relay to the pipeline.
 interface Nip11Info {
   name?: string;
@@ -104,8 +104,8 @@ function RelayInfoChips({ wsUrl, size = 'sm', className = '' }: { wsUrl: string;
         <a href="https://github.com/nostr-protocol/nips/blob/master/34.md"
            target="_blank" rel="noopener noreferrer"
            title="GRASP — relay accepts NIP-34 git events"
-           className={`font-mono font-bold tracking-widest border border-[#FFB347]/60 text-[#FFB347] hover:border-[#FFB347] hover:bg-[#FFB347]/10 transition-colors ${sizeCls}`}>
-          GRASP
+           className={`font-mono font-bold border border-[#FFB347]/60 text-[#FFB347] hover:border-[#FFB347] hover:bg-[#FFB347]/10 transition-colors ${sizeCls}`}>
+          G
         </a>
       )}
       {auth && <span title="auth required (NIP-42)" className={`font-mono border border-amber-500/50 text-amber-500/90 ${sizeCls}`}>AUTH</span>}
